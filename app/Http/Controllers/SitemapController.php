@@ -13,7 +13,7 @@ class SitemapController extends Controller
      */
     public function index(): Response
     {
-        $xml = Cache::rememberForever('sitemap', function () {
+        $xml = Cache::remember('sitemap', now()->addHours(12), function () {
             $pages = Page::published()
                 ->where('slug', '!=', '404')
                 ->where('path', '!=', '404')
