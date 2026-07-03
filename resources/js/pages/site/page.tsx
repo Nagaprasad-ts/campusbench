@@ -25,7 +25,7 @@ export default function PublicPage({
         'name': 'EVP Headquarters',
         'url': origin,
         'logo': `${origin}/apple-touch-icon.png`,
-        'favicon': `${origin}/favicon.ico`,
+        'favicon': `${origin}/brand.ico`,
     } : isSolutionsPage ? {
         '@context': 'https://schema.org',
         '@type': 'Service',
