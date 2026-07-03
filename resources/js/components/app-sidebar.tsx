@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { FileText, Globe, Image, Layout, LayoutGrid, Menu } from 'lucide-react';
+import { FileText, Globe, Image, Layout, LayoutGrid, Menu, ShieldCheck, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -8,6 +8,8 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -35,35 +37,19 @@ const footerNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { auth } = usePage().props;
-    const isAdmin = auth.user.role === 'admin';
-    const isEditorOrAdmin =
-        auth.user.role === 'admin' || auth.user.role === 'editor';
+    const perms: string[] = auth.user.permissions ?? [];
+    const can = (p: string) => perms.includes(p);
 
-    const adminNavItems: NavItem[] = [
-        {
-            title: 'Pages',
-            href: '/admin/pages',
-            icon: FileText,
-        },
-        {
-            title: 'Media',
-            href: '/admin/media',
-            icon: Image,
-        },
-        ...(isAdmin
-            ? [
-                  {
-                      title: 'Menus',
-                      href: '/admin/menus',
-                      icon: Menu,
-                  } as NavItem,
-                  {
-                      title: 'Layout',
-                      href: '/admin/layout',
-                      icon: Layout,
-                  } as NavItem,
-              ]
-            : []),
+    const contentNavItems: NavItem[] = [
+        ...(can('pages.view') ? [{ title: 'Pages', href: '/admin/pages', icon: FileText } as NavItem] : []),
+        ...(can('media.view') ? [{ title: 'Media', href: '/admin/media', icon: Image } as NavItem] : []),
+        ...(can('menus.manage') ? [{ title: 'Menus', href: '/admin/menus', icon: Menu } as NavItem] : []),
+        ...(can('layout.manage') ? [{ title: 'Layout', href: '/admin/layout', icon: Layout } as NavItem] : []),
+    ];
+
+    const settingsNavItems: NavItem[] = [
+        ...(can('users.manage') ? [{ title: 'Users', href: '/admin/users', icon: Users } as NavItem] : []),
+        ...(can('roles.manage') ? [{ title: 'Roles', href: '/admin/roles', icon: ShieldCheck } as NavItem] : []),
     ];
 
     return (
@@ -82,7 +68,8 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
-                {isEditorOrAdmin && <NavAdmin items={adminNavItems} />}
+                {contentNavItems.length > 0 && <NavAdmin label="Content" items={contentNavItems} />}
+                {settingsNavItems.length > 0 && <NavAdmin label="Settings" items={settingsNavItems} />}
             </SidebarContent>
 
             <SidebarFooter>
@@ -93,31 +80,28 @@ export function AppSidebar() {
     );
 }
 
-function NavAdmin({ items }: { items: NavItem[] }) {
+function NavAdmin({ label, items }: { label: string; items: NavItem[] }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <div className="px-2 py-0">
-            <p className="mb-1 px-2 py-1.5 text-xs font-semibold tracking-wider text-muted-foreground/70 uppercase">
-                Admin
-            </p>
-            <div className="space-y-0.5">
+        <SidebarGroup className="px-2 py-0">
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+            <SidebarMenu>
                 {items.map((item) => (
-                    <Link
-                        key={item.title}
-                        href={item.href}
-                        className={[
-                            'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
-                            isCurrentOrParentUrl(item.href)
-                                ? 'bg-accent font-medium text-accent-foreground'
-                                : 'text-muted-foreground',
-                        ].join(' ')}
-                    >
-                        {item.icon && <item.icon className="h-4 w-4" />}
-                        <span>{item.title}</span>
-                    </Link>
+                    <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={isCurrentOrParentUrl(item.href)}
+                            tooltip={{ children: item.title }}
+                        >
+                            <Link href={item.href} prefetch>
+                                {item.icon && <item.icon />}
+                                <span>{item.title}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 ))}
-            </div>
-        </div>
+            </SidebarMenu>
+        </SidebarGroup>
     );
 }

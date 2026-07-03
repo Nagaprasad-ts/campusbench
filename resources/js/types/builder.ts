@@ -86,4 +86,13 @@ export type MediaItem = {
     alt: string | null;
     mime_type: string;
     size: number;
+    folder_id: number | null;
+};
+
+export type MediaFolder = {
+    id: number;
+    name: string;
+    media_count: number;
+    created_at: string;
+    updated_at: string;
 };

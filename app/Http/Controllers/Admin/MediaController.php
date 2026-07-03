@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Models\MediaFolder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,28 +16,47 @@ class MediaController extends Controller
 {
     /**
      * Return the media library — Inertia page for browser visits, JSON for fetch requests.
+     * Supports ?folder_id= query param to scope to a specific folder (null = root).
      */
     public function index(Request $request): Response|JsonResponse
     {
-        $media = Media::latest()->paginate(40);
+        $folderId = $request->input('folder_id') ?: null;
+
+        $media = Media::latest()
+            ->where('folder_id', $folderId)
+            ->paginate(40);
+
+        $folders = MediaFolder::withCount('media')
+            ->orderBy('name')
+            ->get();
+
+        $currentFolder = $folderId ? MediaFolder::find($folderId) : null;
 
         if ($request->wantsJson()) {
-            return response()->json(['media' => $media]);
+            return response()->json([
+                'media' => $media,
+                'folders' => $folders,
+                'currentFolder' => $currentFolder,
+            ]);
         }
 
         return Inertia::render('admin/media/index', [
             'media' => $media,
+            'folders' => $folders,
+            'currentFolder' => $currentFolder,
         ]);
     }
 
     /**
      * Upload a new media file, preserving the original filename.
+     * Accepts optional folder_id to place the file in a folder.
      */
     public function store(Request $request): JsonResponse
     {
         $request->validate([
             'file' => ['required', 'file', 'mimetypes:image/jpeg,image/jpg,image/png,image/gif,image/bmp,image/webp,image/svg+xml,image/avif,image/heic,image/heif,image/x-png', 'max:10240'],
             'alt' => ['nullable', 'string', 'max:255'],
+            'folder_id' => ['nullable', 'integer', 'exists:media_folders,id'],
         ]);
 
         $file = $request->file('file');
@@ -67,6 +87,7 @@ class MediaController extends Controller
             'size' => $file->getSize(),
             'alt' => $request->input('alt'),
             'uploaded_by' => auth()->id(),
+            'folder_id' => $request->input('folder_id'),
         ]);
 
         return response()->json($media->fresh());
@@ -80,11 +101,30 @@ class MediaController extends Controller
         $request->validate([
             'alt' => ['nullable', 'string', 'max:255'],
             'original_name' => ['nullable', 'string', 'max:255'],
+            'folder_id' => ['nullable', 'integer', 'exists:media_folders,id'],
         ]);
 
-        $media->update($request->only('alt', 'original_name'));
+        $media->update($request->only('alt', 'original_name', 'folder_id'));
 
         return response()->json($media->fresh());
+    }
+
+    /**
+     * Move multiple media items to a folder (or root).
+     */
+    public function bulkMove(Request $request): JsonResponse
+    {
+        $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'exists:media,id'],
+            'folder_id' => ['nullable', 'integer', 'exists:media_folders,id'],
+        ]);
+
+        Media::whereIn('id', $request->input('ids'))->update([
+            'folder_id' => $request->input('folder_id'),
+        ]);
+
+        return response()->json(['success' => true]);
     }
 
     /**

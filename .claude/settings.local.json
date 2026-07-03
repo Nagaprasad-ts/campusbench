@@ -1,7 +1,24 @@
 {
   "permissions": {
     "allow": [
-      "Bash(herd php *)"
+      "Bash(herd php *)",
+      "PowerShell(vendor/bin/pint app/Models/MediaFolder.php app/Models/Media.php app/Http/Controllers/Admin/MediaFolderController.php app/Http/Controllers/Admin/MediaController.php routes/admin.php database/migrations/2026_07_03_105236_create_media_folders_and_add_folder_id_to_media.php --format agent 2>&1)",
+      "PowerShell(composer require spatie/laravel-permission --no-interaction 2>&1)",
+      "PowerShell(php artisan vendor:publish --tag=\"permission-migrations\" --no-interaction 2>&1)",
+      "PowerShell(php artisan vendor:publish --tag=\"permission-config\" --no-interaction 2>&1)",
+      "PowerShell(php artisan make:seeder RolePermissionSeeder --no-interaction 2>&1)",
+      "PowerShell(php artisan db:seed --class=RolePermissionSeeder --no-interaction 2>&1)",
+      "PowerShell(php artisan make:controller Admin/RoleController --no-interaction 2>&1)",
+      "PowerShell(vendor/bin/pint app/Http/Controllers/Admin/RoleController.php app/Http/Controllers/Admin/UserController.php app/Models/User.php database/seeders/RolePermissionSeeder.php --format agent 2>&1)",
+      "PowerShell(php artisan test --compact --filter=UserManagement 2>&1)",
+      "PowerShell(vendor/bin/pint app/Http/Controllers/Admin/RoleController.php routes/admin.php --format agent 2>&1)",
+      "PowerShell(php artisan permission:cache-reset 2>&1)",
+      "PowerShell(php artisan tinker --execute 'use Spatie\\\\Permission\\\\Models\\\\Role; $r = Role::where\\(\"name\",\"admin\"\\)->with\\(\"permissions\"\\)->first\\(\\); echo $r->permissions->pluck\\(\"name\"\\)->join\\(\", \"\\);' 2>&1)",
+      "PowerShell(php artisan tinker --execute 'echo \\\\Spatie\\\\Permission\\\\Models\\\\Role::where\\(\"name\",\"admin\"\\)->with\\(\"permissions\"\\)->first\\(\\)->permissions->pluck\\(\"name\"\\)->join\\(\", \"\\);' 2>&1)",
+      "PowerShell(php artisan tinker --execute '$r = \\\\Spatie\\\\Permission\\\\Models\\\\Role::where\\(\"name\",\"admin\"\\)->with\\(\"permissions\"\\)->first\\(\\); echo $r->permissions->pluck\\(\"name\"\\)->implode\\(\", \"\\);' 2>&1)",
+      "PowerShell(php artisan tinker --execute '$r = \\\\Spatie\\\\Permission\\\\Models\\\\Role::findByName\\(\"admin\"\\); echo $r->permissions->pluck\\(\"name\"\\)->implode\\(\" | \"\\);' 2>&1)",
+      "PowerShell(vendor/bin/pint app/Http/Controllers/Admin/RoleController.php --format agent 2>&1)",
+      "PowerShell(php artisan route:list --path=admin/roles --except-vendor 2>&1)"
     ]
   }
 }

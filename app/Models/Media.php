@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['filename', 'original_name', 'path', 'disk', 'mime_type', 'size', 'alt', 'uploaded_by', 'original_name'])]
+#[Fillable(['filename', 'original_name', 'path', 'disk', 'mime_type', 'size', 'alt', 'uploaded_by', 'folder_id'])]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
@@ -43,5 +43,13 @@ class Media extends Model
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    /**
+     * The folder this media belongs to.
+     */
+    public function folder(): BelongsTo
+    {
+        return $this->belongsTo(MediaFolder::class, 'folder_id');
     }
 }

@@ -41,11 +41,13 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user() ? array_merge($request->user()->toArray(), [
+                    'permissions' => $request->user()->getAllPermissions()->pluck('name'),
+                ]) : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'recaptcha_site_key' => config('services.recaptcha.site_key'),
-             'menus' => Inertia::always(
+            'menus' => Inertia::always(
                 fn () => Menu::with(['items.page:id,title,slug,path', 'items.children.page:id,title,slug,path'])->get()->keyBy('location')
             ),
         ];
